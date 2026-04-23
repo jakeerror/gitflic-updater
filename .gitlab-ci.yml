@@ -1,0 +1,26 @@
+image: alpine:latest
+
+stages:
+  - UpdateGitflic
+  - deploy
+
+UpdateGitflic:
+  stage: UpdateGitflic
+  image:
+    name: python:3.11
+  script:
+    - apt-get update && apt-get install -y docker.io docker-compose
+    - pip install -r requirements.txt
+    - python main.py
+    - ls -la ./extracted
+  allow_failure: true
+
+deployment:
+  stage: deploy
+  image:
+    name: docker:latest
+  script:
+    - echo "$HARBOR_ROBOT_TOKEN" | docker login $HARBOR_HOST -u "$HARBOR_ROBOT" --password-stdin
+    - docker build -t $CI_PROJECT_NAME:$CI_COMMIT_REF_NAME .
+    - docker tag $CI_PROJECT_NAME:$CI_COMMIT_REF_NAME $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME:latest
+    - docker push $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME:latest

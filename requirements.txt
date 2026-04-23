@@ -1,0 +1,8 @@
+python-decouple
+python-dotenv
+selenium
+beautifulsoup4
+requests
+tqdm
+PyYAML
+pydantic
